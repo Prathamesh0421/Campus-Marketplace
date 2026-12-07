@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "defaultMode": "default",
+    "allow": ["Bash(make test *)", "Bash(make lint *)", "Bash(git status)", "Bash(git diff *)", "Bash(git log *)"],
+    "ask":   ["Bash(git push *)", "Bash(terraform apply *)", "Bash(terraform destroy *)"],
+    "deny":  ["Bash(git push --force *)", "Bash(rm -rf *)"]
+  },
+   "model": "sonnet", 
+   "outputStyle": "Explanatory"
+}

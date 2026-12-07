@@ -1,0 +1,684 @@
+Issue ID,Parent ID,Issue Type,Summary,Epic Name,Description,Story Points,Labels,Labels,Labels,Labels
+1,,Epic,W1: Foundations & team setup,W1: Foundations & team setup,"Repo, SDLC tooling, local stack, Django + React skeletons, CI.
+
+Sprint: CM Sprint 1. Details: docs/weeks/week-01.md",,sprint-1,,,
+2,1,Task,"S1-01 Set up Jira board, sprints, GitHub repo, branch protection, GitHub for Jira",,"Local ID: S1-01
+Spec: SDLC §3–4
+Week file: docs/weeks/week-01.md
+
+Acceptance criteria:
+* Jira CM board has To Do / In Progress / In Review / Done columns and Sprints 1–8
+* Backlog imported; docs/jira/mapping.md filled with local ID → Jira key
+* GitHub repo created; main protected (PR required, status checks, linear history)
+* GitHub for Jira connected; a test branch with a CM key shows on the ticket",2,process,learning,sprint-1,
+3,1,Task,"S1-02 Tooling primer: Git, terminal, Python/uv, Node, Docker basics",,"Local ID: S1-02
+Spec: CLAUDE.md §2
+Week file: docs/weeks/week-01.md
+
+Acceptance criteria:
+* Human can explain: commit vs push, branch vs PR, image vs container, volume, port mapping
+* uv, Node LTS, Docker installed and versions recorded
+* Journal entry written with 5 commands the human used and what they do",3,learning,sprint-1,,
+4,1,Task,"S1-03 Docker Compose stack: Postgres+pgvector, Redis, MinIO, Mailpit + Makefile",,"Local ID: S1-03
+Spec: SPEC §16.1
+Week file: docs/weeks/week-01.md
+
+Acceptance criteria:
+* make up starts postgres, redis, minio (+bucket init), mailpit with health checks
+* Postgres init enables vector, pg_trgm, citext extensions
+* make down / make logs / make psql targets exist
+* .env.example documents every variable; .env is git-ignored",5,infra,sprint-1,,
+5,1,Task,S1-04 Django project skeleton with split settings and custom User model,,"Local ID: S1-04
+Spec: SPEC §4, §6.1
+Week file: docs/weeks/week-01.md
+
+Acceptance criteria:
+* config/settings/{base,local,test,prod}.py read config from environment
+* accounts app with custom User model (UUID PK, email as username) in the first migration
+* common app with UUID/timestamp base model mixin
+* ASGI server runs the app in the api container; Django admin reachable",5,backend,sprint-1,,
+6,1,Task,"S1-05 DRF, OpenAPI, error envelope, correlation IDs, JSON logging",,"Local ID: S1-05
+Spec: SPEC §7.1, §14
+Week file: docs/weeks/week-01.md
+
+Acceptance criteria:
+* All errors use the SPEC error envelope (custom exception handler) with tests
+* X-Request-ID generated or propagated and present in every log line
+* structlog JSON logs; sensitive fields redacted
+* /api/schema/ and /api/docs/ served (docs local only)",5,backend,sprint-1,,
+7,1,Task,S1-06 Health endpoints /healthz and /readyz,,"Local ID: S1-06
+Spec: SPEC §7.2 Operations
+Week file: docs/weeks/week-01.md
+
+Acceptance criteria:
+* /healthz returns 200 without touching dependencies
+* /readyz checks DB and Redis with 1 s timeout; returns 503 when either is down (tested)",2,backend,infra,sprint-1,
+8,1,Task,S1-07 Celery worker and beat wiring with a demo task,,"Local ID: S1-07
+Spec: SPEC §13.1
+Week file: docs/weeks/week-01.md
+
+Acceptance criteria:
+* worker and beat compose services start from the backend image
+* Demo task enqueued via transaction.on_commit runs in the worker (visible in logs)
+* acks_late, reject_on_worker_lost, time limits configured
+* Test runs tasks eagerly; one integration test uses a real worker",3,backend,infra,sprint-1,
+9,1,Task,"S1-08 React + Vite + TypeScript shell with router, Tailwind, TanStack Query, generated API client",,"Local ID: S1-08
+Spec: SPEC §3, §16
+Week file: docs/weeks/week-01.md
+
+Acceptance criteria:
+* Vite dev server proxies /api and /ws to the backend
+* App layout, React Router routes (placeholder pages), Tailwind configured
+* make api-types generates TS types + openapi-fetch client from /api/schema/
+* Home page calls /healthz through the generated client and shows status",5,frontend,sprint-1,,
+10,1,Task,"S1-09 CI workflow (backend, frontend, contract) and Dependabot",,"Local ID: S1-09
+Spec: SDLC §6
+Week file: docs/weeks/week-01.md
+
+Acceptance criteria:
+* ci.yml runs backend (ruff, mypy, makemigrations --check, pytest with Postgres+Redis services)
+* frontend job runs eslint, prettier --check, tsc, vitest, build
+* contract job fails if the generated client is stale
+* Branch protection requires these checks; dependabot.yml for pip, npm, actions, docker",5,infra,process,sprint-1,
+11,1,Task,"S1-10 ADR 0001 tech stack, README bootstrap, CLAUDE.md commands",,"Local ID: S1-10
+Spec: SPEC §3, §16.2
+Week file: docs/weeks/week-01.md
+
+Acceptance criteria:
+* ADR 0001 lists chosen versions and why
+* README: prerequisites, bootstrap steps, common commands, troubleshooting
+* CLAUDE.md §6 commands verified to work",2,docs,sprint-1,,
+12,1,Task,"S1-11 Testing foundations: pytest-django, factory_boy, Vitest, coverage",,"Local ID: S1-11
+Spec: SPEC §15
+Week file: docs/weeks/week-01.md
+
+Acceptance criteria:
+* make test runs backend and frontend suites
+* User factory and API client fixtures exist
+* Coverage reported in CI (no threshold yet)
+* Human can explain unit vs integration vs e2e tests",3,testing,sprint-1,,
+13,1,Task,S1-12 Engineering standards and automated quality gates,,"Local ID: S1-12
+Spec: ENGINEERING_STANDARDS §2, §7
+Week file: docs/weeks/week-01.md
+
+Acceptance criteria:
+* pre-commit with ruff, ruff-format, mypy, eslint, prettier, gitleaks, commitlint (Conventional Commits + Jira key)
+* mypy --strict for apps/, tsc strict, complexity limit 10 (ruff C901, eslint complexity)
+* import-linter contracts for layers and app boundaries run in CI
+* Base app layout (services/selectors/adapters), DomainError hierarchy and its single error mapping in place
+* Human can explain SOLID, KISS/YAGNI, and the services/selectors layering with one example each",3,process,quality,sprint-1,
+14,,Epic,W2: Identity & campus accounts,W2: Identity & campus accounts,"University-email registration, verification, JWT sessions, password reset, profiles, campus scoping.
+
+Sprint: CM Sprint 2. Details: docs/weeks/week-02.md",,sprint-2,,,
+15,14,Story,S2-01 Campuses and email-domain allowlist,,"Local ID: S2-01
+Spec: SPEC §5.1, §6.1
+Week file: docs/weeks/week-02.md
+
+Acceptance criteria:
+* Campus and CampusEmailDomain models, admin, and seed (Demo University / demo.edu + eval campus)
+* Domain lookup is case-insensitive; subdomains are not implicitly allowed
+* Tests for known/unknown domains",3,backend,sprint-2,,
+16,14,Story,S2-02 Register with a university email,,"Local ID: S2-02
+Spec: SPEC §8.1, §7.2
+Week file: docs/weeks/week-02.md
+
+Acceptance criteria:
+* POST /auth/register validates domain, password, display_name; Argon2 hashing
+* Creates unverified user with campus; stores only SHA-256 of a 32-byte token (24 h)
+* Verification email sent via Celery after commit; visible in Mailpit
+* Always returns 202 with the same message, even if the email exists (tested)",5,backend,sprint-2,,
+17,14,Story,S2-03 Verify email and resend verification,,"Local ID: S2-03
+Spec: SPEC §8.1
+Week file: docs/weeks/week-02.md
+
+Acceptance criteria:
+* POST /auth/verify-email marks token used, sets verified_at, logs the user in
+* Expired, used, or unknown tokens → 400 with stable code
+* Resend is throttled and always returns 202",3,backend,sprint-2,,
+18,14,Story,"S2-04 Login, rotating refresh cookie, logout, CSRF",,"Local ID: S2-04
+Spec: SPEC §8.2
+Week file: docs/weeks/week-02.md
+
+Acceptance criteria:
+* POST /auth/login returns 10-min access JWT and sets HttpOnly Secure SameSite=Lax refresh cookie scoped to /api/v1/auth/
+* Unverified users get 403 EMAIL_NOT_VERIFIED
+* POST /auth/refresh rotates and blacklists the old token; requires CSRF header
+* POST /auth/logout blacklists and clears the cookie
+* Tests cover wrong password, missing CSRF, expired access token",8,backend,security,sprint-2,
+19,14,Story,S2-05 Refresh-token reuse detection,,"Local ID: S2-05
+Spec: SPEC §8.2
+Week file: docs/weeks/week-02.md
+
+Acceptance criteria:
+* Presenting a rotated (blacklisted) refresh token revokes all of the user's refresh tokens
+* Event is logged (audit table arrives Week 7)
+* Test simulates a stolen token being replayed",3,backend,security,sprint-2,
+20,14,Story,S2-06 Password reset request and confirm,,"Local ID: S2-06
+Spec: SPEC §7.2
+Week file: docs/weeks/week-02.md
+
+Acceptance criteria:
+* Request always 202; email sent only if account exists
+* Confirm validates 1-hour token, sets password, revokes all refresh tokens
+* Token is single-use (tested)",3,backend,sprint-2,,
+21,14,Story,"S2-07 Current user, profile update, public profile",,"Local ID: S2-07
+Spec: SPEC §7.2
+Week file: docs/weeks/week-02.md
+
+Acceptance criteria:
+* GET /auth/me, PATCH /me/profile (display_name, email_notifications)
+* GET /users/{id} returns public fields only; other campus → 404 (tested)",3,backend,sprint-2,,
+22,14,Task,S2-08 Redis rate-limiting helper applied to auth endpoints,,"Local ID: S2-08
+Spec: SPEC §8.5
+Week file: docs/weeks/week-02.md
+
+Acceptance criteria:
+* Reusable limiter (fixed or sliding window) keyed by scope
+* Login, register, resend, reset limits per SPEC; 429 with Retry-After and error envelope
+* Limits configurable via settings; tests use small limits",3,backend,security,sprint-2,
+23,14,Story,S2-09 Frontend authentication flows,,"Local ID: S2-09
+Spec: SPEC §8.2
+Week file: docs/weeks/week-02.md
+
+Acceptance criteria:
+* Register, verify-email, login, forgot-password, reset-password pages with React Hook Form + Zod
+* Access token kept in memory; app boot calls /auth/refresh
+* Fetch wrapper refreshes once on 401 (single-flight) and retries
+* Protected routes redirect to /login; errors shown from the envelope
+* Component tests with MSW",8,frontend,sprint-2,,
+24,14,Task,S2-10 Permission helpers and campus-scoped querysets,,"Local ID: S2-10
+Spec: SPEC §5.1, §8.4
+Week file: docs/weeks/week-02.md
+
+Acceptance criteria:
+* IsVerified permission and campus-scoped manager/queryset helpers
+* Shared test helpers for 'wrong user' and 'other campus' cases
+* Human can explain 403 vs 404 choice",3,backend,security,sprint-2,
+25,14,Task,S2-11 Playwright setup and auth end-to-end test,,"Local ID: S2-11
+Spec: SPEC §15
+Week file: docs/weeks/week-02.md
+
+Acceptance criteria:
+* Playwright configured; e2e registers, reads the link from Mailpit API, verifies, logs out, logs in
+* e2e job added to CI (runs on main and PRs touching frontend/auth)",3,testing,frontend,sprint-2,
+26,,Epic,W3: Listings & keyword search,W3: Listings & keyword search,"Listing CRUD, state machine, optimistic concurrency, browse/filter, PostgreSQL full-text search, listing UI.
+
+Sprint: CM Sprint 3. Details: docs/weeks/week-03.md",,sprint-3,,,
+27,26,Story,"S3-01 Categories model, seed, and API",,"Local ID: S3-01
+Spec: SPEC §6.1
+Week file: docs/weeks/week-03.md
+
+Acceptance criteria:
+* Category model with 12 seeded slugs; GET /categories returns active ones ordered",2,backend,sprint-3,,
+28,26,Story,S3-02 Create and view listings,,"Local ID: S3-02
+Spec: SPEC §5.2, §7.2
+Week file: docs/weeks/week-03.md
+
+Acceptance criteria:
+* POST /listings validates title, description, category, condition, price; campus copied from seller
+* GET /listings/{id} returns detail with is_owner flag; other campus → 404
+* DB CHECK constraints for price, condition, status (tested by bypassing the serializer)",5,backend,sprint-3,,
+29,26,Story,S3-03 Edit listing with optimistic concurrency,,"Local ID: S3-03
+Spec: SPEC §5.2
+Week file: docs/weeks/week-03.md
+
+Acceptance criteria:
+* PATCH requires If-Match; missing → 428, stale → 409 VERSION_CONFLICT with current_version
+* Conditional UPDATE … WHERE version = ?; version increments
+* Non-owner → 403; concurrency test: two edits with same version → one 409",5,backend,sprint-3,,
+30,26,Story,S3-04 Listing status state machine,,"Local ID: S3-04
+Spec: SPEC §5.2
+Week file: docs/weeks/week-03.md
+
+Acceptance criteria:
+* POST /listings/{id}/status enforces the transition table; invalid → 409 INVALID_TRANSITION
+* Seller only; expected_version required
+* Table-driven tests for every allowed and forbidden transition",5,backend,sprint-3,,
+31,26,Story,S3-05 Soft delete and 'my listings',,"Local ID: S3-05
+Spec: SPEC §5.2
+Week file: docs/weeks/week-03.md
+
+Acceptance criteria:
+* DELETE sets deleted_at (owner or staff, If-Match); deleted listings 404 for others
+* GET /me/listings shows all own listings with status and deleted flag",3,backend,sprint-3,,
+32,26,Story,"S3-06 Browse with filters, sorting, and cursor pagination",,"Local ID: S3-06
+Spec: SPEC §7.1, §6.3
+Week file: docs/weeks/week-03.md
+
+Acceptance criteria:
+* GET /listings filters: category, condition (multi), price range, include_pending; sorts NEWEST/PRICE_ASC/PRICE_DESC
+* Cursor pagination with stable ordering (created_at, id)
+* Indexes added with EXPLAIN ANALYZE before/after saved in the PR",5,backend,database,sprint-3,
+33,26,Story,S3-07 Keyword search with PostgreSQL full-text search,,"Local ID: S3-07
+Spec: SPEC §11.1
+Week file: docs/weeks/week-03.md
+
+Acceptance criteria:
+* search_vector (weighted title/category/description) updated in the same transaction as edits
+* GIN index; GET /search?q=&mode=keyword uses websearch_to_tsquery + ts_rank_cd with all filters
+* Tests: stemming ('chairs' finds 'chair'), filters apply, sold/deleted excluded",5,backend,database,search,sprint-3
+34,26,Story,"S3-08 Frontend marketplace page: browse, search, filters",,"Local ID: S3-08
+Spec: SPEC §7.2
+Week file: docs/weeks/week-03.md
+
+Acceptance criteria:
+* Search box, filter panel, sort, result cards, infinite scroll or 'load more'
+* Filters reflected in the URL (shareable); loading, empty, and error states
+* Accessible labels and keyboard navigation",5,frontend,sprint-3,,
+35,26,Story,S3-09 Frontend listing create/edit/detail and status controls,,"Local ID: S3-09
+Spec: SPEC §5.2
+Week file: docs/weeks/week-03.md
+
+Acceptance criteria:
+* Create/edit form (RHF + Zod) with price entered in dollars, sent as cents
+* Detail page with seller summary; owner sees status controls and edit/delete
+* 409 conflict shows 'this listing changed' with reload option
+* Component tests for form validation and conflict handling",8,frontend,sprint-3,,
+36,26,Task,S3-10 Development seed data (200 demo listings),,"Local ID: S3-10
+Spec: SPEC §16.2
+Week file: docs/weeks/week-03.md
+
+Acceptance criteria:
+* make seed creates demo users and ~200 varied listings in Demo University
+* Idempotent (re-running doesn't duplicate)",2,backend,data,sprint-3,
+37,,Epic,"W4: Images, offers & notifications","W4: Images, offers & notifications","Presigned S3/MinIO uploads, image worker, offer state machine with auto-close, notifications, blocks/reports.
+
+Sprint: CM Sprint 4. Details: docs/weeks/week-04.md",,sprint-4,,,
+38,37,Story,S4-01 Image upload slot with presigned POST,,"Local ID: S4-01
+Spec: SPEC §9
+Week file: docs/weeks/week-04.md
+
+Acceptance criteria:
+* POST /listings/{id}/images validates type/size/count; creates STAGED row; returns presigned POST bound to server key and size range
+* Owner only; key format per SPEC
+* Test with MinIO: upload succeeds within limits, fails over limit",5,backend,media,sprint-4,
+39,37,Story,S4-02 Finalize upload and image-processing worker,,"Local ID: S4-02
+Spec: SPEC §9
+Week file: docs/weeks/week-04.md
+
+Acceptance criteria:
+* Finalize is idempotent: HEAD check, size match, PROCESSING, task scheduled after commit
+* Worker decodes with Pillow, verifies checksum, strips metadata, writes thumb/medium WebP, marks READY
+* Invalid image → REJECTED with reason and object deleted; deleted listing → cleanup
+* Tests: valid JPEG, PNG with EXIF GPS (stripped), fake .jpg text file (rejected)",5,backend,media,sprint-4,
+40,37,Task,S4-03 Staged-image cleanup job and presigned GET URLs,,"Local ID: S4-03
+Spec: SPEC §9
+Week file: docs/weeks/week-04.md
+
+Acceptance criteria:
+* Beat job deletes STAGED > 24 h after re-check
+* Listing responses include only READY images with 15-min presigned GET URLs for variants",2,backend,media,sprint-4,
+41,37,Story,S4-04 Frontend image uploader,,"Local ID: S4-04
+Spec: SPEC §9
+Week file: docs/weeks/week-04.md
+
+Acceptance criteria:
+* Select multiple images, upload directly to MinIO with progress, call finalize
+* Show processing state until READY; reorder and delete
+* Handles rejection messages",5,frontend,media,sprint-4,
+42,37,Story,S4-05 Create offers,,"Local ID: S4-05
+Spec: SPEC §5.3
+Week file: docs/weeks/week-04.md
+
+Acceptance criteria:
+* POST /offers enforces buyer ≠ seller, same campus, AVAILABLE listing, amount limits, not blocked
+* Partial unique index: one OPEN offer per (listing, buyer); duplicate → 409
+* OFFER_RECEIVED notification created in the same transaction",5,backend,sprint-4,,
+43,37,Story,"S4-06 Offer transitions: accept, decline, withdraw, cancel",,"Local ID: S4-06
+Spec: SPEC §5.3
+Week file: docs/weeks/week-04.md
+
+Acceptance criteria:
+* Each transition checks actor role, current state, expected_version
+* Partial unique index: at most one ACCEPTED per listing; concurrent accepts → one wins
+* Notifications for the other party; table-driven transition tests",5,backend,sprint-4,,
+44,37,Story,S4-07 Auto-close offers when a listing is sold or deleted,,"Local ID: S4-07
+Spec: SPEC §5.2, §5.3
+Week file: docs/weeks/week-04.md
+
+Acceptance criteria:
+* Marking SOLD closes OPEN offers (LISTING_SOLD) in the same transaction
+* Deleting closes OPEN and ACCEPTED offers (LISTING_DELETED)
+* OFFER_CLOSED notifications created; test proves atomicity (failure rolls back both)",3,backend,sprint-4,,
+45,37,Story,S4-08 Notifications API and email notifications,,"Local ID: S4-08
+Spec: SPEC §5.5
+Week file: docs/weeks/week-04.md
+
+Acceptance criteria:
+* GET /notifications (cursor) and POST /notifications/read
+* Email for OFFER_RECEIVED and OFFER_ACCEPTED when user setting on, via Celery after commit
+* Recipient-only access (tested)",5,backend,sprint-4,,
+46,37,Story,S4-09 Frontend offers and notifications,,"Local ID: S4-09
+Spec: SPEC §5.3, §5.5
+Week file: docs/weeks/week-04.md
+
+Acceptance criteria:
+* Make-offer dialog on listing page; My Offers page with buyer/seller tabs; seller's offers on listing
+* Transition buttons per role/state; stale-version handling
+* Notification bell with unread count (polling every 30 s until Week 5)",5,frontend,sprint-4,,
+47,37,Story,S4-10 Blocks and reports,,"Local ID: S4-10
+Spec: SPEC §5.6
+Week file: docs/weeks/week-04.md
+
+Acceptance criteria:
+* Block/unblock API and settings UI; blocked users cannot offer each other
+* Report API + 'Report' buttons; reports visible and actionable in Django admin",3,backend,frontend,security,sprint-4
+48,37,Task,S4-11 Incident drill #1: worker killed during image processing + postmortem,,"Local ID: S4-11
+Spec: SDLC §11
+Week file: docs/weeks/week-04.md
+
+Acceptance criteria:
+* Kill worker mid-task, observe redelivery (acks_late) and idempotent result
+* Postmortem written in docs/postmortems/",2,process,learning,sprint-4,
+49,,Epic,W5: Conversations & real-time chat,W5: Conversations & real-time chat,"Persistent conversations, sequence-ordered messages, per-user WebSocket, sync/recovery, chat UI.
+
+Sprint: CM Sprint 5. Details: docs/weeks/week-05.md",,sprint-5,,,
+50,49,Task,S5-01 Design doc: real-time messaging + ADR for per-user socket,,"Local ID: S5-01
+Spec: SPEC §10
+Week file: docs/weeks/week-05.md
+
+Acceptance criteria:
+* Design doc covers protocol, send path, sync/gap logic, auth tickets, failure modes
+* Human approves before S5-05 starts",3,docs,realtime,sprint-5,
+51,49,Story,"S5-02 Conversations: get-or-create, inbox, detail",,"Local ID: S5-02
+Spec: SPEC §5.4
+Week file: docs/weeks/week-05.md
+
+Acceptance criteria:
+* POST /conversations (buyer only) is get-or-create, unique (listing, buyer)
+* GET /conversations with unread_count, last preview, ordered by last_message_at
+* Non-participant or other campus → 404; read-only flag when blocked or listing deleted",5,backend,sprint-5,,
+52,49,Story,S5-03 Messages over REST with sequences and read cursors,,"Local ID: S5-03
+Spec: SPEC §10.3, §5.4
+Week file: docs/weeks/week-05.md
+
+Acceptance criteria:
+* Shared send_message service: row lock, sequence allocation, idempotent client_message_id, sender cursor advance
+* POST /conversations/{id}/messages and GET history (after/before sequence)
+* POST /conversations/{id}/read only moves forward and never past last_sequence",5,backend,database,sprint-5,
+53,49,Task,S5-04 Concurrency test: parallel sends produce gap-free sequences,,"Local ID: S5-04
+Spec: SPEC §15
+Week file: docs/weeks/week-05.md
+
+Acceptance criteria:
+* 20 concurrent sends (threads or async) → sequences exactly 1..20, no duplicates
+* Retrying the same client_message_id returns the original message",2,testing,database,sprint-5,
+54,49,Story,S5-05 WebSocket ticket auth and connection lifecycle,,"Local ID: S5-05
+Spec: SPEC §8.3, §10.1
+Week file: docs/weeks/week-05.md
+
+Acceptance criteria:
+* POST /realtime/ticket stores hashed ticket in Redis (30 s)
+* Consumer redeems with GETDEL, checks Origin, joins user.<id> group, sends hello
+* Reused/expired ticket → close 4001; >5 sockets per user → 4008; ping/pong + idle timeout
+* Tests with channels.testing WebsocketCommunicator",5,backend,realtime,security,sprint-5
+55,49,Story,S5-06 send_message over the socket with ack and fan-out,,"Local ID: S5-06
+Spec: SPEC §10.2–10.3
+Week file: docs/weeks/week-05.md
+
+Acceptance criteria:
+* Socket send uses the same service as REST; message_ack after commit
+* message_created group_send to both participants' user groups (all tabs)
+* Errors use the error frame with ref = client_message_id; rate limited",5,backend,realtime,sprint-5,
+56,49,Story,"S5-07 sync, read cursors, typing, and live notifications",,"Local ID: S5-07
+Spec: SPEC §10.2, §5.5
+Week file: docs/weeks/week-05.md
+
+Acceptance criteria:
+* sync returns messages_batch per conversation (≤ 200, truncated flag)
+* read → read_updated to the other participant and own tabs
+* typing relayed best-effort; notification_created pushed after commit for every notification",5,backend,realtime,sprint-5,
+57,49,Story,"S5-08 Frontend realtime client (connection, recovery, dedupe)",,"Local ID: S5-08
+Spec: SPEC §10.4
+Week file: docs/weeks/week-05.md
+
+Acceptance criteria:
+* RealtimeProvider: ticket fetch, connect, backoff with jitter, heartbeat, connection status indicator
+* Pending-message queue keeps client_message_id across retries
+* Pure reducer for per-conversation state with gap detection and dedupe, unit-tested
+* Events update TanStack Query caches (inbox, messages, notifications)",8,frontend,realtime,sprint-5,
+58,49,Story,S5-09 Frontend chat UI,,"Local ID: S5-09
+Spec: SPEC §5.4
+Week file: docs/weeks/week-05.md
+
+Acceptance criteria:
+* Inbox with unread badges; conversation view with history paging and live messages
+* Optimistic 'sending…' state; read cursor sent when visible; 'Message seller' button
+* Live notification toasts; replace polling from S4-09",5,frontend,sprint-5,,
+59,49,Task,S5-10 End-to-end chat test with reconnect,,"Local ID: S5-10
+Spec: SPEC §15
+Week file: docs/weeks/week-05.md
+
+Acceptance criteria:
+* Playwright: two browser contexts chat; one goes offline, the other sends, first reconnects and receives all in order
+* Runs in CI",3,testing,sprint-5,,
+60,,Epic,W6: AI-assisted hybrid search & evaluation,W6: AI-assisted hybrid search & evaluation,"Gemini adapter, embeddings, pgvector, RRF, SearchPlan, grounded explanations, 10k-listing evaluation.
+
+Sprint: CM Sprint 6. Details: docs/weeks/week-06.md",,sprint-6,,,
+61,60,Task,S6-01 Design doc: assistant and hybrid retrieval + ADR for embedding model,,"Local ID: S6-01
+Spec: SPEC §11
+Week file: docs/weeks/week-06.md
+
+Acceptance criteria:
+* Design doc covers SearchPlan, RRF, fallback, grounding, evaluation plan
+* ADR pins Gemini model IDs, embedding dimension, task types (verified against current docs)",3,docs,search,ai,sprint-6
+62,60,Task,"S6-02 Gemini adapter with timeouts, retries, fakes, and recorded fixtures",,"Local ID: S6-02
+Spec: SPEC §11.6, §5 (CLAUDE.md)
+Week file: docs/weeks/week-06.md
+
+Acceptance criteria:
+* Adapter interface: plan(query), embed(texts, task), explain(...)
+* Timeouts and one retry with jitter; errors mapped to adapter exceptions
+* Fake adapter for tests; integration test (skipped without key) against the real API",5,backend,ai,sprint-6,
+63,60,Story,S6-03 Embedding pipeline with version guard and backfill,,"Local ID: S6-03
+Spec: SPEC §11.5
+Week file: docs/weeks/week-06.md
+
+Acceptance criteria:
+* listing_embeddings table with vector(D); embed_listing task exits on obsolete version
+* Upsert only if version still current (tested with an edit during embedding)
+* Management command batches backfill, respects rate limits, is resumable",5,backend,ai,database,sprint-6
+64,60,Story,S6-04 Vector and hybrid (RRF) retrieval,,"Local ID: S6-04
+Spec: SPEC §11.2–11.3
+Week file: docs/weeks/week-06.md
+
+Acceptance criteria:
+* GET /search?mode=vector|hybrid with all hard filters and source_version check
+* RRF unit tests (missing ranks, ties, sort override)
+* Exact search measured, then HNSW added; latency and recall change recorded",5,backend,search,database,sprint-6
+65,60,Story,"S6-05 SearchPlan, assistant endpoint, fallback, and quota",,"Local ID: S6-05
+Spec: SPEC §11.4, §11.6
+Week file: docs/weeks/week-06.md
+
+Acceptance criteria:
+* Pydantic SearchPlan (extra=forbid) with validators; prompt v1 in a versioned file
+* POST /assistant/search returns plan, results, mode_used, fallback_reason
+* Fallbacks tested: invalid plan, timeout, embed failure; quota → 429
+* assistant_queries logged; plan and embedding caches",5,backend,ai,search,sprint-6
+66,60,Story,S6-06 Grounded explanations and prompt-injection tests,,"Local ID: S6-06
+Spec: SPEC §11.6–11.7
+Week file: docs/weeks/week-06.md
+
+Acceptance criteria:
+* Explanation output validated (listing_ids subset, $ amounts match)
+* Injection fixtures (malicious descriptions/queries) cannot alter schema or campus filter",3,backend,ai,security,sprint-6
+67,60,Task,"S6-07 Evaluation corpus generator: 10,000 frozen listings",,"Local ID: S6-07
+Spec: SPEC §12.1
+Week file: docs/weeks/week-06.md
+
+Acceptance criteria:
+* Deterministic attribute sampler (seed, version) with ~120 item types
+* LLM text generation in batches with style mix, synonyms, typos; template fallback
+* Frozen listings_v1.jsonl.gz + manifest with SHA-256; loader into eval campus",5,data,ai,sprint-6,
+68,60,Task,"S6-08 Intents, 600 queries, labels, splits, and label audit",,"Local ID: S6-08
+Spec: SPEC §12.2
+Week file: docs/weeks/week-06.md
+
+Acceptance criteria:
+* 120 intents × 5 difficulty types; human-reviewed phrasings
+* Relevance derived from hidden attributes; dev (20 intents) / test (100 intents) split by intent
+* Human audits ≥ 100 pairs; error rate recorded",5,data,search,sprint-6,
+69,60,Task,"S6-09 Evaluator, dev tuning, and frozen test run",,"Local ID: S6-09
+Spec: SPEC §12.3–12.5
+Week file: docs/weeks/week-06.md
+
+Acceptance criteria:
+* make eval-search runs 4 systems; outputs search_eval.json + report.md
+* Metrics: Hit@5, MRR@10, nDCG@10, Recall@20, parse/fallback rates, latency, per-difficulty, bootstrap CI
+* Tuning on dev only; one frozen test run recorded in evidence/search with commit",5,search,testing,sprint-6,
+70,60,Story,S6-10 Frontend assistant mode,,"Local ID: S6-10
+Spec: SPEC §11.6
+Week file: docs/weeks/week-06.md
+
+Acceptance criteria:
+* Toggle between search and 'Ask' mode; show interpreted plan as editable chips
+* Explanation panel citing result cards; clear fallback/quota messages",3,frontend,ai,sprint-6,
+71,,Epic,"W7: Reliability, performance & evidence","W7: Reliability, performance & evidence","Outbox, idempotency keys, audit, caching, observability, load and recovery evidence, security tests.
+
+Sprint: CM Sprint 7. Details: docs/weeks/week-07.md",,sprint-7,,,
+72,71,Story,S7-01 Transactional outbox and dispatcher,,"Local ID: S7-01
+Spec: SPEC §2.5, §13.4
+Week file: docs/weeks/week-07.md
+
+Acceptance criteria:
+* Break-it first: show a lost task when the process dies between commit and enqueue
+* outbox_events written in domain transactions; dispatcher with SKIP LOCKED, backoff, attempts
+* Email, image, embedding, notification push moved to outbox; consumers idempotent
+* Test: kill dispatcher mid-batch → no lost or duplicated effects",5,backend,reliability,sprint-7,
+73,71,Story,S7-02 Idempotency keys for create commands,,"Local ID: S7-02
+Spec: SPEC §13.5
+Week file: docs/weeks/week-07.md
+
+Acceptance criteria:
+* Decorator/middleware for POST /offers, /conversations, /listings, /conversations/{id}/messages
+* Same key+body → stored response; different body → 422; in progress → 409
+* Frontend generates a key per user action and reuses it on retry; cleanup job",5,backend,frontend,reliability,sprint-7
+74,71,Story,"S7-03 Audit log, dead-letter records, admin diagnostics",,"Local ID: S7-03
+Spec: SPEC §13.6, §7.2
+Week file: docs/weeks/week-07.md
+
+Acceptance criteria:
+* audit_events append-only (trigger rejects UPDATE/DELETE, tested)
+* Terminal Celery failures recorded in failed_jobs; visible in admin with retry action
+* GET /admin/diagnostics: outbox backlog/age, failed jobs, embedding lag, sequence-gap check",5,backend,reliability,security,sprint-7
+75,71,Story,S7-04 Redis caching with versioned keys and measurement,,"Local ID: S7-04
+Spec: SPEC §13.3
+Week file: docs/weeks/week-07.md
+
+Acceptance criteria:
+* Listing detail cached by listing:{id}:v{version}; categories cached
+* Before/after latency from a small HTTP load run saved to evidence/",3,backend,performance,sprint-7,
+76,71,Task,"S7-05 Observability: metrics, dashboards, correlation through Celery",,"Local ID: S7-05
+Spec: SPEC §14
+Week file: docs/weeks/week-07.md
+
+Acceptance criteria:
+* Prometheus metrics for HTTP, sockets, search, Celery; compose profile obs with Grafana dashboard
+* Correlation ID propagated into Celery task headers and logs",5,infra,observability,sprint-7,
+77,71,Task,S7-06 HA profile and recovery harness with 4 fault scenarios,,"Local ID: S7-06
+Spec: SPEC §15.2
+Week file: docs/weeks/week-07.md
+
+Acceptance criteria:
+* docker compose --profile ha runs 2 API containers behind nginx
+* Harness scenarios: client drop + resend, API kill, Redis restart, 20% dropped broadcasts
+* Assertions: exactly-once storage, no gaps, all clients converge, no rendered duplicates
+* evidence/recovery/recovery_results.json + report",8,testing,reliability,realtime,sprint-7
+78,71,Task,S7-07 k6 WebSocket load test and ramp test,,"Local ID: S7-07
+Spec: SPEC §15.1
+Week file: docs/weeks/week-07.md
+
+Acceptance criteria:
+* 100 clients / 50 conversations, 2-min warm-up + 10-min steady; send→receive and send→ack
+* Ramp to the knee (p95 > 500 ms or errors > 1%)
+* evidence/chat_load/ JSON + report with environment declaration",5,testing,performance,realtime,sprint-7
+79,71,Task,S7-08 Security test suite,,"Local ID: S7-08
+Spec: SPEC §15
+Week file: docs/weeks/week-07.md
+
+Acceptance criteria:
+* Cross-campus and non-participant access, object-key tampering, token and ticket reuse
+* XSS strings rendered as text, oversized payloads, malformed frames",3,testing,security,sprint-7,
+80,71,Task,S7-09 Runbooks and incident drills #2 and #3,,"Local ID: S7-09
+Spec: SDLC §11, SPEC §14
+Week file: docs/weeks/week-07.md
+
+Acceptance criteria:
+* Runbooks: Redis down, Gemini down, worker backlog, DB connections exhausted
+* Two drills run blind from symptoms; postmortems written",3,process,reliability,sprint-7,
+81,,Epic,W8: Cloud deployment & v1.0 release,W8: Cloud deployment & v1.0 release,"Terraform-managed AWS environment, CI/CD deploy, smoke tests, teardown, v1.0.0 release.
+
+Sprint: CM Sprint 8. Details: docs/weeks/week-08.md",,sprint-8,,,
+82,81,Task,"S8-01 Cloud primer, AWS account hardening, and cloud design doc",,"Local ID: S8-01
+Spec: SPEC §17
+Week file: docs/weeks/week-08.md
+
+Acceptance criteria:
+* Root MFA, admin via IAM Identity Center or IAM user with MFA, budget alert before any apply
+* Design doc for the AWS topology approved (incl. NAT trade-off and cost estimate from current pricing)",3,infra,cloud,learning,sprint-8
+83,81,Task,S8-02 Production Docker images and settings,,"Local ID: S8-02
+Spec: SPEC §17.1
+Week file: docs/weeks/week-08.md
+
+Acceptance criteria:
+* Multi-stage, non-root backend image; nginx web image with the React build
+* prod settings: secure cookies, HSTS, allowed hosts, S3/SES/Secrets via env; manage.py check --deploy passes",3,infra,sprint-8,,
+84,81,Task,S8-03 Terraform bootstrap (state) and network module,,"Local ID: S8-03
+Spec: SPEC §17.2
+Week file: docs/weeks/week-08.md
+
+Acceptance criteria:
+* bootstrap creates versioned, encrypted state bucket with locking
+* network: VPC, 2 AZ public/private subnets, one NAT, route tables, security groups
+* terraform plan reviewed in PR; tags applied",5,infra,cloud,sprint-8,
+85,81,Task,"S8-04 Terraform data module: RDS, ElastiCache, S3, Secrets Manager",,"Local ID: S8-04
+Spec: SPEC §17.1
+Week file: docs/weeks/week-08.md
+
+Acceptance criteria:
+* RDS Postgres private, encrypted, pgvector enabled by migration; managed password secret
+* ElastiCache Redis private with TLS; S3 media private with CORS + lifecycle
+* Secrets for Django key and Gemini key",5,infra,cloud,sprint-8,
+86,81,Task,"S8-05 Terraform compute and edge: ECR, ECS services, ALB, ACM, Route 53, IAM",,"Local ID: S8-05
+Spec: SPEC §17.1
+Week file: docs/weeks/week-08.md
+
+Acceptance criteria:
+* ECS services api(2), worker, beat, web; migrate one-off task definition
+* ALB HTTPS with path rules and WebSocket support, idle timeout 120 s, HTTP→HTTPS
+* Least-privilege task roles; GitHub OIDC deploy role",8,infra,cloud,sprint-8,
+87,81,Task,"S8-06 Deploy workflow with migrations, smoke tests, and rollback",,"Local ID: S8-06
+Spec: SPEC §17.3
+Week file: docs/weeks/week-08.md
+
+Acceptance criteria:
+* workflow_dispatch: build + push SHA-tagged images, run migrate, update services, wait stable
+* Smoke tests (health, auth, listing, search, socket) gate success; failure redeploys previous task definition",5,infra,process,sprint-8,
+88,81,Task,"S8-07 SES email, CloudWatch alarms, log retention",,"Local ID: S8-07
+Spec: SPEC §14, §17.1
+Week file: docs/weeks/week-08.md
+
+Acceptance criteria:
+* SES sandbox sends verification to verified addresses
+* Alarms: ALB 5xx, target p95, RDS CPU/connections, ECS running count; logs 7-day retention",3,infra,observability,sprint-8,
+89,81,Task,S8-08 Cloud evidence run and teardown record,,"Local ID: S8-08
+Spec: SPEC §17.4, §18
+Week file: docs/weeks/week-08.md
+
+Acceptance criteria:
+* Playwright smoke against AWS; optional k6 chat run with environment declared
+* terraform destroy executed; cloud-sessions log updated",3,testing,cloud,sprint-8,
+90,81,Task,"S8-09 v1.0.0 release, README, demo video, evidence index, resume bullets",,"Local ID: S8-09
+Spec: SPEC §18–19
+Week file: docs/weeks/week-08.md
+
+Acceptance criteria:
+* Release v1.0.0 with changelog; README architecture overview and diagrams
+* evidence/README.md links every claim to its artifact; resume bullets use measured numbers",3,docs,process,sprint-8,
+91,81,Task,S8-10 Final retrospective and whole-system explain-back,,"Local ID: S8-10
+Spec: CLAUDE.md §2
+Week file: docs/weeks/week-08.md
+
+Acceptance criteria:
+* Human explains the full request path for search, offer, and chat without notes
+* Final retro and list of post-break learning goals",2,learning,process,sprint-8,
