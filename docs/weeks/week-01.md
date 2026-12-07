@@ -45,7 +45,7 @@ Claude explains each of these right before the slice that needs it. Official doc
 |---|---|---|---|---|
 | S1-01 | Task | Set up Jira board, sprints, GitHub repo, branch protection, GitHub for Jira | 2 | process, learning |
 | S1-02 | Task | Tooling primer: Git, terminal, Python/uv, Node, Docker basics | 3 | learning |
-| S1-03 | Task | Docker Compose stack: Postgres+pgvector, Redis, MinIO, Mailpit + Makefile | 5 | infra |
+| S1-03 | Task | Docker Compose stack: Postgres+pgvector, Redis, RustFS, Mailpit + Makefile | 5 | infra |
 | S1-04 | Task | Django project skeleton with split settings and custom User model | 5 | backend |
 | S1-05 | Task | DRF, OpenAPI, error envelope, correlation IDs, JSON logging | 5 | backend |
 | S1-06 | Task | Health endpoints /healthz and /readyz | 2 | backend, infra |
@@ -70,8 +70,8 @@ Claude explains each of these right before the slice that needs it. Official doc
 - [ ] uv, Node LTS, Docker installed and versions recorded
 - [ ] Journal entry written with 5 commands the human used and what they do
 
-**S1-03 — Docker Compose stack: Postgres+pgvector, Redis, MinIO, Mailpit + Makefile** (5 pts · spec: SPEC §16.1)
-- [ ] make up starts postgres, redis, minio (+bucket init), mailpit with health checks
+**S1-03 — Docker Compose stack: Postgres+pgvector, Redis, RustFS, Mailpit + Makefile** (5 pts · spec: SPEC §16.1)
+- [ ] make up starts postgres, redis, rustfs (+bucket init), mailpit with health checks
 - [ ] Postgres init enables vector, pg_trgm, citext extensions
 - [ ] make down / make logs / make psql targets exist
 - [ ] .env.example documents every variable; .env is git-ignored
@@ -135,7 +135,7 @@ Claude explains each of these right before the slice that needs it. Official doc
 | Day | Slices |
 |---|---|
 | 1 | S1-02 tooling primer → S1-01 Jira/GitHub setup → first branch & PR (README stub) to practice the workflow end to end |
-| 2 | S1-03 Docker Compose stack (postgres, redis, minio, mailpit) → `make` targets |
+| 2 | S1-03 Docker Compose stack (postgres, redis, rustfs, mailpit) → `make` targets |
 | 3 | S1-04 Django skeleton + custom User + api container → S1-06 health endpoints |
 | 4 | S1-05 DRF, error envelope, correlation IDs, logging → S1-07 Celery + beat |
 | 5 | S1-08 React shell + generated client → S1-11 testing foundations |
@@ -180,7 +180,7 @@ Claude explains each of these right before the slice that needs it. Official doc
 ## Sprint review demo script
 1. Fresh clone → `cp .env.example .env` → `make up` → `make migrate`.
 2. Open the React app; show the health status fetched through the generated client.
-3. Open Django admin, Mailpit UI, MinIO console.
+3. Open Django admin, Mailpit UI, RustFS console.
 4. Show a PR with all CI checks green and the Jira ticket showing the branch and PR.
 5. Show a JSON log line with a correlation ID matching the response header.
 

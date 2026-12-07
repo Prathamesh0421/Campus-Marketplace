@@ -99,7 +99,7 @@ flowchart TB
     Beat["Celery beat<br/>scheduled jobs"]
     PG[("PostgreSQL + pgvector<br/>source of truth")]
     Redis[("Redis<br/>broker · channel layer · cache · rate limits · WS tickets")]
-    S3[("S3 / MinIO<br/>listing images")]
+    S3[("S3 / RustFS<br/>listing images")]
     Gemini["Gemini API<br/>search plans · embeddings · explanations"]
     Mail["Email<br/>(local: Mailpit · cloud: SES)"]
 
@@ -134,7 +134,7 @@ Gemini↔S3 link.
 | Celery workers | Image processing, embeddings, email, notifications, outbox dispatch, cleanup | Jobs are idempotent and call domain services instead of bypassing rules |
 | Redis | Broker, channel layer, cache, rate limits, presence/typing, WS tickets | Loss may reduce performance or liveness but must not corrupt or lose durable state |
 | Gemini | Structured search plan, embeddings, grounded explanation | Cannot execute SQL or mutate any record; output is validated or discarded |
-| S3 / MinIO | Original and derived listing images | Access only through short-lived presigned URLs bound to server-chosen keys |
+| S3 / RustFS | Original and derived listing images | Access only through short-lived presigned URLs bound to server-chosen keys |
 
 ### 2.4 Request path (MVP, Weeks 1–6)
 1. Browser sends a REST request or opens the WebSocket through the proxy/load balancer.
@@ -166,7 +166,7 @@ Verify APIs against current documentation, not memory (especially Gemini SDK, mo
 | Database | **PostgreSQL** with **pgvector**, **psycopg 3**, `pgvector` Python package | Docker image `pgvector/pgvector` locally |
 | Validation | **Pydantic v2** for AI schemas and settings | DRF serializers for REST |
 | AI | **Gemini API** via the official Google Gen AI Python SDK | Model IDs and embedding dimension pinned in ADR |
-| Storage | **boto3**; **MinIO** locally, **S3** in cloud; **Pillow** for images | |
+| Storage | **boto3**; **RustFS** locally, **S3** in cloud; **Pillow** for images | |
 | Email | **Mailpit** locally; **Amazon SES** (sandbox) in cloud | |
 | Logging/metrics | **structlog** (JSON logs), **prometheus-client**; Prometheus + Grafana locally (Week 7) | CloudWatch in cloud |
 | Backend tests | **pytest**, **pytest-django**, **pytest-asyncio**, **factory_boy**, `channels.testing` | |
@@ -552,12 +552,12 @@ Validated `SearchPlan`:
 
 ---
 
-## 9. Listing Images (S3/MinIO)
+## 9. Listing Images (S3/RustFS)
 
 1. Client requests an upload slot with filename, byte length, and content type.
 2. API checks ownership and limits (≤ 8 images, ≤ 10 MB, `image/jpeg|png|webp`), creates a `STAGED` image row, and
    returns a **presigned POST** bound to the server-chosen key and a content-length range, valid 10 minutes.
-3. Browser uploads directly to S3/MinIO, then calls finalize with `checksum_sha256`.
+3. Browser uploads directly to S3/RustFS, then calls finalize with `checksum_sha256`.
 4. Finalize (idempotent) verifies the object exists (`HEAD`) and size matches, sets `PROCESSING`, and schedules the
    image task.
 5. Worker downloads, decodes with Pillow, checks the checksum, validates dimensions, re-encodes without metadata, and
@@ -882,7 +882,7 @@ token reuse detection, password reset. Metadata never contains message bodies or
 | Unit | State machines, permission helpers, SearchPlan validation, RRF, cache keys, protocol parsing, retry classification |
 | Model/DB | Constraints (partial unique indexes, checks), version updates, sequence allocation under concurrency |
 | API | Every endpoint: success, validation error, unauthenticated, wrong user, cross-campus (404), stale version, rate limit; error envelope shape; OpenAPI schema check |
-| Integration | PostgreSQL FTS + pgvector queries, Channels with Redis, Celery tasks (eager + real worker), MinIO, Gemini adapter with fakes and recorded responses |
+| Integration | PostgreSQL FTS + pgvector queries, Channels with Redis, Celery tasks (eager + real worker), RustFS, Gemini adapter with fakes and recorded responses |
 | Frontend | Component tests (Vitest + Testing Library), API mocked with MSW; socket client reducer/gap logic unit tests |
 | End-to-end | Playwright: register → verify (Mailpit API) → create listing with image → search → offer → accept → chat across two browser contexts → reconnect → mark sold |
 | Security | Cross-user/cross-campus access, object-key tampering, token reuse, ticket reuse, prompt injection, malformed frames, oversized payloads, XSS strings rendered as text |
@@ -941,7 +941,7 @@ campus-marketplace/
 |---|---|---|
 | `postgres` | `pgvector/pgvector` | health check; init script enables `vector`, `pg_trgm`, `citext` |
 | `redis` | `redis` | |
-| `minio` (+ bucket init) | `minio/minio` | console on :9001 |
+| `rustfs` (+ bucket init) | `rustfs/rustfs` | S3 API on :9000, console on :9001. Replaces MinIO, whose official images are no longer published |
 | `mailpit` | `axllent/mailpit` | UI on :8025, API used by e2e tests |
 | `api` | backend image, ASGI server with reload | :8000 |
 | `worker` | backend image, `celery worker` | |
