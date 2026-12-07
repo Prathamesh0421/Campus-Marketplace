@@ -66,12 +66,12 @@ person and 8 one-week sprints.
 ## 4. Git workflow (GitHub Flow)
 
 - `main` is always deployable and **protected**: PR required, CI must pass, linear history (squash merge), no force push.
-- **One branch per ticket:** `<type>/<JIRA-KEY>-<slug>` — `feat/CM-23-listing-state-machine`.
+- **One branch per ticket:** `<type>/<JIRA-KEY>-<slug>` — `feat/CM-35-listing-state-machine`.
 - **Commits:** Conventional Commits with scope and key.
   ```
-  feat(listings): add conditional status update with version check [CM-23]
-  test(listings): cover stale version conflict [CM-23]
-  fix(auth): clear refresh cookie on logout [CM-31]
+  feat(listings): add conditional status update with version check [CM-34]
+  test(listings): cover stale version conflict [CM-34]
+  fix(auth): clear refresh cookie on logout [CM-24]
   ```
   Types: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `ci`, `infra`, `perf`.
 - Small commits that each build and pass tests. Rebase on `main` before opening the PR if `main` moved.
@@ -87,7 +87,7 @@ branches to be up to date · Require linear history · Do not allow bypassing (e
 
 ### Opening a PR (Claude Code)
 1. Push the branch; CI starts.
-2. Open the PR with title `CM-23: Listing status state machine` and fill in every section of the PR template.
+2. Open the PR with title `CM-35: Listing status state machine` and fill in every section of the PR template.
 3. Wait for CI green, then tell you it's ready and which Jira ticket to move to **In Review**.
 
 ### Reviewing a PR (you)

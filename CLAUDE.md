@@ -100,11 +100,11 @@ human decide. Never cut tests, explanations, or acceptance criteria silently.
 ## 4. Team workflow rules (summary — full detail in `docs/process/SDLC.md`)
 
 - **Never commit to `main`.** Every change goes through a branch and a pull request.
-- **One ticket per branch.** Branch name: `<type>/<JIRA-KEY>-<short-slug>`, e.g. `feat/CM-23-listing-state-machine`.
+- **One ticket per branch.** Branch name: `<type>/<JIRA-KEY>-<short-slug>`, e.g. `feat/CM-35-listing-state-machine`.
   Types: `feat`, `fix`, `chore`, `docs`, `test`, `refactor`, `infra`.
 - **Commit messages** use Conventional Commits and include the Jira key:
-  `feat(listings): add status transition service [CM-23]`.
-- **PR title** `CM-23: Listing status state machine`. Fill in every section of `.github/pull_request_template.md`.
+  `feat(listings): add status transition service [CM-35]`.
+- **PR title** `CM-35: Listing status state machine`. Fill in every section of `.github/pull_request_template.md`.
 - **CI must be green** before asking for review. If CI fails, fix it in the same branch.
 - **Review:** the human reviews. Address each comment with a follow-up commit (no force-push after review starts)
   and reply to the comment saying what changed. The human merges (squash merge).
