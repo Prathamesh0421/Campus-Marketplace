@@ -33,3 +33,14 @@ GitHub for Jira connected and CM-9 shows the branch/PR; board has the 4 columns.
 **Handoff / next:** S1-02 explain-back not done yet (3 questions: commit vs push; image vs container; why a DB container needs a volume). Next slice: **S1-03 (CM-11) Docker Compose stack** (Postgres+pgvector, Redis, MinIO + bucket init, Mailpit, Makefile, `.env.example`). Recommended model: Sonnet. Required status checks on `main` are added in S1-09 once CI exists.
 **My notes:** (human)
 **Open questions:** (human)
+
+## 2026-12-07 — S1-03 Docker Compose stack + Makefile (Jira CM-11)
+**Built:** `docker-compose.yml` with postgres (pgvector pg18, health check, init SQL enabling vector/pg_trgm/citext), redis (no volume), rustfs + one-shot bucket init, mailpit. `.env.example` (13 vars, checked against the compose file), `Makefile` (up/down/logs/ps/psql/help). SPEC fix to replace MinIO landed first as PR #3.
+**Concepts:** compose service, named volume vs container layer, health check vs "started", `depends_on` conditions (`service_healthy`, `service_completed_successfully`), init scripts run only on an empty data directory, one-shot containers, `$$` escaping, binding ports to 127.0.0.1.
+**Request path:** `make up` → compose → postgres health check → init SQL (first boot only) → rustfs-perms → rustfs healthy → `rc bucket create --ignore-existing` → `make psql` → `\dx`.
+**Gotchas:** `minio/minio` image is gone, so we use RustFS (UID 10001 needs a perms helper; `rc mb` is deprecated for `rc bucket create`). `up --wait` fails on exited one-shot containers, so bucket init is in the `tools` profile and run explicitly. Port 5432 clashed with another project's container (stopped on request; `POSTGRES_PORT` is configurable). Branched from the wrong base once; fixed before any commit.
+**Break-it results:** (1) down/up keeps data: predicted correctly. (2) `down -v` wipes the row and bucket contents, init SQL recreates extensions: predicted wrongly. (3) Changing `POSTGRES_PASSWORD` after first boot does nothing; old password still works: predicted wrongly.
+**Explain-back:** S1-02 questions (commit vs push, image vs container) answered correctly; volume answer was right on "what", missing "why" (container layer is deleted with the container; Redis is rebuildable). Health-check question: not known yet, explained; **re-ask at the start of next session**.
+**Handoff / next:** S1-04 (CM-12) Django skeleton with split settings and custom User. Recommended model: Sonnet, medium. Pin Python 3.14 compatibility and record versions in ADR 0001 (not written yet; add the Compose image tags: pgvector pg18, redis 8.8.5, rustfs 1.0.7, rc v0.1.38, mailpit v1.34.1). Stopped container `task-management-platform-db-1` still stopped; `docker start` it when needed. Required status checks on `main` come with S1-09.
+**My notes:** (human)
+**Open questions:** (human)
