@@ -18,7 +18,7 @@
 |---|---|---|
 | Object storage | buckets, keys, why not store images in Postgres or on the API server's disk | AWS S3 user guide intro |
 | Presigned URLs | letting the browser upload directly with a time-limited, server-chosen permission | AWS docs "presigned POST" |
-| MinIO | S3-compatible local stand-in; same SDK calls | min.io docs |
+| RustFS | S3-compatible local stand-in; same SDK calls | RustFS docs (GitHub README) |
 | Upload safety | trust decoded bytes not file extensions; EXIF/GPS stripping; size limits | OWASP File Upload Cheat Sheet |
 | Background processing | why image processing runs in a worker; idempotent tasks; retries | Celery docs "Tasks" |
 | Idempotency | doing the same operation twice has the same effect as once | — |
@@ -54,7 +54,7 @@
 **S4-01 — Image upload slot with presigned POST** (5 pts · spec: SPEC §9)
 - [ ] POST /listings/{id}/images validates type/size/count; creates STAGED row; returns presigned POST bound to server key and size range
 - [ ] Owner only; key format per SPEC
-- [ ] Test with MinIO: upload succeeds within limits, fails over limit
+- [ ] Test with RustFS: upload succeeds within limits, fails over limit
 
 **S4-02 — Finalize upload and image-processing worker** (5 pts · spec: SPEC §9)
 - [ ] Finalize is idempotent: HEAD check, size match, PROCESSING, task scheduled after commit
@@ -67,7 +67,7 @@
 - [ ] Listing responses include only READY images with 15-min presigned GET URLs for variants
 
 **S4-04 — Frontend image uploader** (5 pts · spec: SPEC §9)
-- [ ] Select multiple images, upload directly to MinIO with progress, call finalize
+- [ ] Select multiple images, upload directly to RustFS with progress, call finalize
 - [ ] Show processing state until READY; reorder and delete
 - [ ] Handles rejection messages
 
@@ -124,8 +124,8 @@
 
 1. **Fake image:** rename a `.txt` file to `.jpg` and upload it. *Predict* where it gets rejected (not at the presign step).
 2. **Location leak:** upload a phone photo with GPS EXIF. Download the `medium` variant and confirm metadata is gone.
-3. **Lost finalize:** upload to MinIO but don't call finalize; call it twice later. Show idempotency.
-4. **Key tampering:** try to upload to another user's object key with your presigned POST. Watch MinIO refuse.
+3. **Lost finalize:** upload to RustFS but don't call finalize; call it twice later. Show idempotency.
+4. **Key tampering:** try to upload to another user's object key with your presigned POST. Watch RustFS refuse.
 5. **Double-click offer:** fire two identical offer requests in parallel. Exactly one OPEN offer exists — which layer
    stopped the second?
 6. **Race to accept:** two concurrent accepts on different offers for the same listing. One gets 409. Explain why.
@@ -137,7 +137,7 @@
 
 ## Explain-back quiz
 
-1. Draw the image upload flow: browser, API, MinIO, worker. Who talks to whom, and when?
+1. Draw the image upload flow: browser, API, RustFS, worker. Who talks to whom, and when?
 2. Why does the server choose the object key instead of the client?
 3. Why validate images by decoding them instead of checking the content type?
 4. What makes `process_listing_image` safe to run twice?

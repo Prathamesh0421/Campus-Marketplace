@@ -92,7 +92,7 @@ Each pattern is introduced when its problem appears. Claude names the pattern du
 | **Optimistic concurrency** | versioned conditional UPDATE | Lost updates without locks | 3 |
 | **Value Object** | `Money` (cents), `SearchPlan`, `Sequence` | Validated, immutable domain values | 3, 6 |
 | **DTO** | serializers / Pydantic schemas | Explicit, versioned API contracts | 1+ |
-| **Adapter + Ports (Protocols)** | `storage/`, `email/`, `search/ai/` adapters | Swap S3↔MinIO, real↔fake Gemini; isolate vendors | 4, 6 |
+| **Adapter + Ports (Protocols)** | `storage/`, `email/`, `search/ai/` adapters | Swap S3↔RustFS, real↔fake Gemini; isolate vendors | 4, 6 |
 | **Factory** | `get_storage()`, `get_ai_client()` from settings; factory_boy in tests | One place decides which implementation to build | 4, 6 |
 | **Strategy** | `Retriever` protocol: `KeywordRetriever`, `VectorRetriever`; `HybridRetriever` composes them | New search modes without editing callers | 6 |
 | **Composite** | `HybridRetriever` built from other retrievers + RRF fuser | Combine strategies uniformly | 6 |
