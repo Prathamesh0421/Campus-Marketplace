@@ -142,8 +142,12 @@ human decide. Never cut tests, explanations, or acceptance criteria silently.
 ## 6. Commands (fill in exact commands in Week 1, then keep this section current)
 
 ```
-make up            # start all local services (docker compose)
-make down          # stop services
+make up            # start all local services, wait until healthy, create the S3 bucket (needs .env: cp .env.example .env)
+make down          # stop services (data volumes are kept)
+make logs          # follow logs from all services
+make ps            # service status and health
+make psql          # psql shell inside the Postgres container
+make help          # list targets
 make migrate       # run Django migrations
 make seed          # campuses, categories, demo users
 make test          # backend + frontend unit/integration tests
