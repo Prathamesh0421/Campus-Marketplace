@@ -1,5 +1,5 @@
 # Keep this plain: macOS ships GNU Make 3.81.
-.PHONY: help up down logs ps psql
+.PHONY: help up down logs ps psql migrate test
 
 help: ## List targets
 	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -20,3 +20,9 @@ ps: ## Show service status and health
 
 psql: ## Open a psql shell inside the Postgres container
 	docker compose exec postgres sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+
+migrate: ## Run Django migrations in the api container
+	docker compose exec api python manage.py migrate
+
+test: ## Run backend tests (needs `make up`; reads DATABASE_URL from .env)
+	cd backend && set -a && . ../.env && set +a && uv run pytest
