@@ -92,6 +92,30 @@ services:
       - "127.0.0.1:${MAILPIT_SMTP_PORT}:1025"
       - "127.0.0.1:${MAILPIT_UI_PORT}:8025"
 
+  # Django served by uvicorn (ASGI). Source is bind-mounted and --reload restarts on edits.
+  # Migrations are explicit (`make migrate`), never run implicitly at container start.
+  api:
+    build: ./backend
+    command: uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --reload
+    environment:
+      DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE}
+      SECRET_KEY: ${SECRET_KEY}
+      # Inside the compose network Postgres is reachable by service name on its internal port.
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # Real /healthz arrives in S1-06; until then the admin login page proves Django is serving.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/admin/login/')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   pgdata:
   rustfsdata:
