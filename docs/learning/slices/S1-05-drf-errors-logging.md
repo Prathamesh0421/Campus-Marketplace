@@ -31,7 +31,7 @@ New libraries (recorded in ADR 0001): `djangorestframework 3.18.3`, `drf-spectac
 - **Analogy:** every shop uses the same return slip, whatever went wrong with your order.
 - **Real explanation:** every non-2xx response has the same shape:
   `{"error": {code, message, field_errors, correlation_id, retryable, details}}`. `code` comes from a closed list of 14
-  names in SPEC §7.1. The frontend writes one error parser instead of one per endpoint.
+  names in SPEC §7.1 (15 since ADR 0002). The frontend writes one error parser instead of one per endpoint.
 - **In our code:** `common/errors.py` (the names), `common/exception_handler.py` (the translator).
 
 ### Exception handler
@@ -84,9 +84,9 @@ Each file answers: **What problem? Who calls it? Input → output? What breaks w
 - **In → out:** an error description → an exception object holding everything the envelope needs.
 - **Without it:** every endpoint invents its own error names and shapes.
 - **Key lines:**
-  - 12–26 `ErrorCode(StrEnum)`: fixed names; a typo like `ErrorCode.NOT_FOUDN` fails immediately.
-  - 29–39 class attributes are defaults that subclasses override.
-  - 41–54 `__init__`: everything optional; the `*` makes arguments keyword-only.
+  - 12–27 `ErrorCode(StrEnum)`: fixed names; a typo like `ErrorCode.NOT_FOUDN` fails immediately.
+  - 30–40 class attributes are defaults that subclasses override.
+  - 42–55 `__init__`: everything optional; the `*` makes arguments keyword-only.
 - **Design note:** imports nothing from Django/DRF, so services can raise errors without knowing about HTTP
   (separation of concerns).
 
@@ -105,15 +105,15 @@ Each file answers: **What problem? Who calls it? Input → output? What breaks w
 - **Caller:** DRF, automatically (`REST_FRAMEWORK["EXCEPTION_HANDLER"]`).
 - **In → out:** exception → `Response` (status, JSON body, headers).
 - **Flow:**
-  - `api_exception_handler` (87) does four jobs: translate, roll back, shape, respond.
-  - `_to_app_error` (30–57) is a chain of `isinstance` checks: our errors pass through unchanged; Django errors are
-    converted to DRF ones; each DRF error maps to a SPEC code. Specific checks come first and the catch-all comes last
+  - `api_exception_handler` (90) does four jobs: translate, roll back, shape, respond.
+  - `_to_app_error` (30–60) is a chain of `isinstance` checks: our errors pass through unchanged; Django errors are
+    converted to DRF ones; each DRF error maps to a SPEC code (a wrong method maps to `METHOD_NOT_ALLOWED`, ADR 0002). Specific checks come first and the catch-all comes last
     (order matters).
-  - The catch-all (55–57) logs the traceback server-side and sends a bland 500 to the client.
-  - `_build` (60) is a small factory. `_envelope` (74) builds the SPEC dict; line 80 reads the correlation ID from
+  - The catch-all (58–60) logs the traceback server-side and sends a bland 500 to the client.
+  - `_build` (63) is a small factory. `_envelope` (77) builds the SPEC dict; line 83 reads the correlation ID from
     the contextvar.
   - `_plain` (21) recursively turns DRF's `ErrorDetail` objects into plain strings.
-  - 91–94: `Retry-After` header for throttling, `math.ceil(7.2) = 8`. It rounds up, because rounding down tells
+  - 94–97: `Retry-After` header for throttling, `math.ceil(7.2) = 8`. It rounds up, because rounding down tells
     clients to retry too early.
 
 ### `common/views.py` + `config/urls.py` + `common/openapi.py`
@@ -263,8 +263,9 @@ Each has one reason to change. For example, changing the JSON envelope's field n
 - **mypy needs `.env` loaded** (the django-stubs plugin imports settings): `set -a && . ../.env && set +a`.
 - **Health-check noise:** Docker hits `/admin/login/` every 5 s, which produces a `request_finished` line each time.
   Proposed for S1-06: switch the check to `/healthz` and don't log health-check requests.
-- **Open (needs your decision):** 405/406/415 responses use `VALIDATION_ERROR` because SPEC's code list is closed.
-  Add `METHOD_NOT_ALLOWED` (SPEC change + ADR) or keep as is?
+- **Resolved in review (ADR 0002):** 405 now returns `METHOD_NOT_ALLOWED` with DRF's `Allow` header. 406/415 still
+  use `VALIDATION_ERROR` with their own status. Changing the closed code list is an API-contract change, so it went
+  through an ADR and a SPEC edit, not just code.
 - `request_finished` doesn't include `user_id` yet; it will be added with authentication (S2-04).
 - Correlation-ID propagation to Celery (S1-07) and WebSocket error frames (Week 5) is not built yet.
 

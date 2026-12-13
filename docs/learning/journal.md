@@ -63,6 +63,7 @@ GitHub for Jira connected and CM-9 shows the branch/PR; board has the 4 columns.
 **Gotchas:** `docker compose build api` needed after adding deps. mypy needs `.env` loaded. A real-uvicorn run found Django's `Not Found:` line missing the ID (context cleared too early). Fixed, with a regression test. Health check logs `admin/login/` every 5 s.
 **Break-it:** done during the file-by-file walkthrough (results in the study note). **Explain-back:** skipped by choice; model answers in the study note.
 **Process change (approved):** code is explained one file at a time; per-slice study notes in `docs/learning/slices/`; explain-back optional (skipped means model answers get written).
-**Handoff / next:** (1) Human creates a Jira task for "per-slice study notes + backfill"; next session on its own branch: update CLAUDE.md §2 Step 6/7, add a note template, backfill S1-01..S1-04 notes. (2) Then S1-06 (CM-14) health endpoints: switch the compose health check to `/healthz` and don't log health-check requests. Recommended model: Sonnet. Pace: about 2 slices behind the week plan.
-**Open questions:** 405/406/415 use `VALIDATION_ERROR` (SPEC list is closed). Add `METHOD_NOT_ALLOWED` via ADR, or keep?
+**Handoff / next:** (1) CM-92 (docs/CM-92 branch): add a CM-92 row to `docs/jira/mapping.md`, update CLAUDE.md §2 Step 6/7, add a note template, backfill S1-01..S1-04 notes. (2) Then S1-06 (CM-14) health endpoints: switch the compose health check to `/healthz` and don't log health-check requests. Recommended model: Sonnet. Pace: about 2 slices behind the week plan.
+**Decisions:** 405 now returns `METHOD_NOT_ALLOWED` (ADR 0002, SPEC §7.1 updated); 406/415 unchanged. Docs ticket is **CM-92**.
+**Open questions:** (human)
 **My notes:** (human)
