@@ -45,11 +45,14 @@ def _to_app_error(exc: Exception) -> AppError:
         return _build(ErrorCode.PERMISSION_DENIED, 403, "You do not have permission to do that.")
     if isinstance(exc, exceptions.NotFound):
         return _build(ErrorCode.NOT_FOUND, 404, "Not found.")
+    if isinstance(exc, exceptions.MethodNotAllowed):
+        # DRF already sets the `Allow` header listing the methods this endpoint accepts.
+        return _build(ErrorCode.METHOD_NOT_ALLOWED, 405, "This method is not allowed here.")
     if isinstance(exc, exceptions.Throttled):
         return _build(ErrorCode.RATE_LIMITED, 429, "Too many requests.", retryable=True)
     if isinstance(exc, exceptions.APIException) and exc.status_code < 500:
-        # Malformed JSON, wrong method, wrong media type... SPEC's code list is closed, so these
-        # share VALIDATION_ERROR and keep their own HTTP status.
+        # Malformed JSON, wrong media type... SPEC's code list is closed, so these share
+        # VALIDATION_ERROR and keep their own HTTP status (405 has its own code, ADR 0002).
         return _build(ErrorCode.VALIDATION_ERROR, exc.status_code, str(exc.detail))
 
     # Anything else is a bug. The client gets no detail; the server log gets the traceback.

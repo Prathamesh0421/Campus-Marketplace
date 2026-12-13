@@ -83,7 +83,10 @@ def test_unhandled_exception_is_500_without_leaking_internals(client: Client) ->
     assert "Traceback" not in response.content.decode()
 
 
-def test_wrong_method_uses_the_envelope(client: Client) -> None:
+def test_wrong_method_is_method_not_allowed_with_allow_header(client: Client) -> None:
     response = client.delete("/api/ok/")
+    error = error_of(response)
     assert response.status_code == 405
-    error_of(response)
+    assert error["code"] == "METHOD_NOT_ALLOWED"  # ADR 0002
+    assert error["retryable"] is False
+    assert set(response["Allow"].replace(" ", "").split(",")) >= {"GET", "POST"}
