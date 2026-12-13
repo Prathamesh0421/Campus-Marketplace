@@ -21,6 +21,10 @@ Use the versions below. Python dependencies are locked in `backend/uv.lock`.
 | psycopg (+ binary) | 3.3.9 | psycopg 3, per SPEC §3 |
 | argon2-cffi | 25.1.0 | Primary password hasher |
 | uvicorn | 0.56.0 | ASGI server |
+| djangorestframework | 3.18.3 | API layer (S1-05) |
+| drf-spectacular | 0.30.0 | OpenAPI schema and Swagger UI; docs served only in `local` |
+| structlog | 26.1.0 | JSON logs with correlation ID and redaction |
+| djangorestframework-stubs | 3.18.2 | Dev only; types for strict mypy |
 | pytest / pytest-django | 9.2.0 / 4.14.0 | Dev only |
 | ruff / mypy / django-stubs | 0.17.6 / 2.4.1 / 6.1.3 | Dev only |
 | PostgreSQL | 18.7 via `pgvector/pgvector:pg18-bookworm` | Local Compose image |

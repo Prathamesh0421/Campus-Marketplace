@@ -381,7 +381,8 @@ Every index must be justified by a query in `EXPLAIN ANALYZE` output saved in th
              "details": {"current_version": 7}}}
   ```
 - Error codes: `VALIDATION_ERROR` (400), `NOT_AUTHENTICATED` (401), `EMAIL_NOT_VERIFIED` (403), `PERMISSION_DENIED`
-  (403), `BLOCKED` (403), `NOT_FOUND` (404), `VERSION_CONFLICT` (409), `INVALID_TRANSITION` (409),
+  (403), `BLOCKED` (403), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405, with `Allow`; ADR 0002),
+  `VERSION_CONFLICT` (409), `INVALID_TRANSITION` (409),
   `IDEMPOTENCY_KEY_REUSED` (422), `IDEMPOTENCY_IN_PROGRESS` (409), `PRECONDITION_REQUIRED` (428), `RATE_LIMITED`
   (429, with `Retry-After`), `DEPENDENCY_UNAVAILABLE` (503), `INTERNAL_ERROR` (500).
 - Every response carries `X-Request-ID` (correlation ID; accepted from the client if well-formed, otherwise generated).

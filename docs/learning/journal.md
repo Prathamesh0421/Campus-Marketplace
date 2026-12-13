@@ -56,3 +56,14 @@ GitHub for Jira connected and CM-9 shows the branch/PR; board has the 4 columns.
 **Handoff / next:** S1-05 (CM-13) DRF, OpenAPI, error envelope, correlation IDs, JSON logging. Needs SPEC §7.1 and §14. Recommended model: Sonnet, medium (the exception handler is routine; use Opus only if logging redaction gets tricky). Add DRF, drf-spectacular, structlog to ADR 0001 when introduced. No CI exists yet (S1-09), so this PR was opened without status checks.
 **My notes:** (human)
 **Open questions:** (human)
+
+## 2026-12-13 — S1-05 DRF, error envelope, correlation IDs, JSON logging (Jira CM-13)
+**Built:** DRF + drf-spectacular + structlog. `common/errors.py` (ErrorCode, AppError), `exception_handler.py` (SPEC §7.1 envelope, fail-safe 500), `middleware.py` (X-Request-ID validate/generate, contextvar, `request_finished` log), `logging.py` (JSON for structlog and stdlib, redaction), `views.py` (JSON 404 catch-all for `/api/`), `openapi.py` (`ErrorResponse`). `/api/schema/` + `/api/docs/` only when `EXPOSE_API_DOCS` (local). 44 tests, ruff + strict mypy clean.
+**Study note:** `docs/learning/slices/S1-05-drf-errors-logging.md` (concepts, file by file, request trace, break-it results, model answers, glossary).
+**Gotchas:** `docker compose build api` needed after adding deps. mypy needs `.env` loaded. A real-uvicorn run found Django's `Not Found:` line missing the ID (context cleared too early). Fixed, with a regression test. Health check logs `admin/login/` every 5 s.
+**Break-it:** done during the file-by-file walkthrough (results in the study note). **Explain-back:** skipped by choice; model answers in the study note.
+**Process change (approved):** code is explained one file at a time; per-slice study notes in `docs/learning/slices/`; explain-back optional (skipped means model answers get written).
+**Handoff / next:** (1) CM-92 (docs/CM-92 branch): add a CM-92 row to `docs/jira/mapping.md`, update CLAUDE.md §2 Step 6/7, add a note template, backfill S1-01..S1-04 notes. (2) Then S1-06 (CM-14) health endpoints: switch the compose health check to `/healthz` and don't log health-check requests. Recommended model: Sonnet. Pace: about 2 slices behind the week plan.
+**Decisions:** 405 now returns `METHOD_NOT_ALLOWED` (ADR 0002, SPEC §7.1 updated); 406/415 unchanged. Docs ticket is **CM-92**.
+**Open questions:** (human)
+**My notes:** (human)
