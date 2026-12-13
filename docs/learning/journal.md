@@ -67,3 +67,11 @@ GitHub for Jira connected and CM-9 shows the branch/PR; board has the 4 columns.
 **Decisions:** 405 now returns `METHOD_NOT_ALLOWED` (ADR 0002, SPEC §7.1 updated); 406/415 unchanged. Docs ticket is **CM-92**.
 **Open questions:** (human)
 **My notes:** (human)
+
+## 2026-12-13 — S1-13 Per-slice study notes + backfill (Jira CM-92)
+**Built:** CLAUDE.md §1/§2/§7 updated: file-by-file walkthrough (4 questions, a probe per file, pause between files), edited files opened in the editor, real-system run before trusting tests, optional explain-back with model answers, study note + journal handoff in the same PR. Template `docs/process/templates/slice-note.md`. CM-92 added to the Jira mapping.
+**Study notes (backfilled):** `docs/learning/slices/S1-01-02-git-github-tooling.md`, `S1-03-docker-compose-stack.md`, `S1-04-django-skeleton-custom-user.md` (model answers for all explain-back questions that were skipped or partly answered). S1-05's note was already in the CM-13 PR.
+**Gotchas:** line numbers in the backfilled notes match `main` as of CM-13, not the original PRs (`base.py` shifted when S1-05 added DRF settings).
+**Handoff / next:** S1-06 (CM-14) health endpoints `/healthz` + `/readyz` (SPEC §7.2 Operations). Switch the compose `api` health check to `/healthz` and don't log health-check requests (proposed in S1-05). Recommended model: Sonnet. Pace: about 2 slices behind; consider shrinking S1-10 (ADR/README already partly done).
+**My notes:** (human)
+**Open questions:** (human)
