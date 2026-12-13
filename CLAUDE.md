@@ -22,9 +22,10 @@ then tell them the schedule impact so they can decide.
 | `docs/ROADMAP.md` | 8-week plan, sprint goals, risk register | Sprint planning and when asked about schedule |
 | `docs/weeks/week-NN.md` | The current sprint: concepts, tickets, build slices, break-it exercises, quiz | Every session, but only the current ticket's acceptance criteria and related primer/exercise/quiz rows |
 | `docs/process/SDLC.md` | Team workflow: Jira, Git, PRs, CI, releases, ceremonies | Before any Git or Jira action |
-| `docs/process/templates/` | Design doc, ADR, postmortem, sprint planning, retro, standup templates | When producing those artifacts |
+| `docs/process/templates/` | Design doc, ADR, postmortem, sprint planning, retro, standup, **slice study note** templates | When producing those artifacts |
 | `docs/jira/mapping.md` | Local-ID → Jira-key mapping | When starting a ticket (look up one row) |
-| `docs/learning/journal.md` | The human's learning log and **session handoff** (you append summaries; they add notes) | Read the last entry at session start; append at the end of each slice |
+| `docs/learning/journal.md` | Short **session handoff** (5–10 lines per slice; you append, they add notes) | Read the last entry at session start; append at the end of each slice |
+| `docs/learning/slices/` | One **study note** per slice: concepts, file by file, request trace, break-it results, Q&A, glossary. The human revises from these | Write during the walkthrough (Step 4–7). Don't read old notes unless asked |
 
 If code and `docs/SPEC.md` disagree, **stop and ask**. Never silently change behavior. A change to data
 ownership, state semantics, AI authority, message acknowledgement, metric definitions, or deployment
@@ -54,9 +55,20 @@ built, run, and understood in roughly 30–90 minutes. Each slice follows this l
 - Keep each file focused. Add short comments explaining *why*, not *what*.
 - Behavior changes and refactors go in separate commits.
 - Run formatters, linters, type checks, and tests locally. Show the human the commands and the output.
+- Open every file you create or edit in the human's editor (`code -r <path>`), so they can follow along.
+- Before trusting green tests, run the real thing once (the server, the container, a curl). Tests only check what
+  you thought of.
 
-### Step 4 — Walkthrough
-- Go file by file: what each new or changed file does and why it exists.
+### Step 4 — Walkthrough (one file at a time)
+- Go **one file at a time** and **pause for questions** before the next. Order files from the least dependent to the most
+  dependent (e.g. error vocabulary → tests → handler → routing → middleware). Start with a small diagram showing
+  where each file sits in the request flow.
+- For each file, answer the **4 questions**: What problem does it solve? Who calls it? What goes in → what comes out?
+  What breaks without it? Then walk through it by line range (don't paste the file).
+- Show the tests as documentation: read a test before the code it covers.
+- Give one small **hands-on probe** per file, and ask for a prediction first: Django shell
+  (`docker compose exec api python manage.py shell`), `breakpoint()` + pytest, curl, or `docker compose logs`. Give
+  exact copy-paste commands and say where to run them.
 - Trace **one real request end to end** through the code (e.g., "browser → URL route → view → serializer →
   service → model → database → response"), naming the actual functions.
 - Show how to run it and what to look at (curl/HTTPie command, browser page, logs, database query).
@@ -71,10 +83,19 @@ built, run, and understood in roughly 30–90 minutes. Each slice follows this l
 ### Step 6 — Explain-back check
 - Ask 2–3 short questions from the week file's quiz relevant to this slice. Let the human answer in their own
   words; correct gently and precisely. Do not give the answer before they try.
+- The human **may skip** this step. If they do, write short model answers to those questions in the study note
+  (Step 7) so they can revise later.
+- The hands-on probes in Step 4 can count as the break-it exercise (Step 5) when they cover the same failures. Say so,
+  and record them.
 
 ### Step 7 — Wrap up
-- Commit, push, open the PR (Section 4), and **stop**. Wait for the human's review before merging.
-- Append a 5–10 line summary to `docs/learning/journal.md`: what was built, key concepts, gotchas, open questions.
+- Write the **study note** `docs/learning/slices/<LOCAL-ID>-<slug>.md` from `docs/process/templates/slice-note.md`. It
+  should cover what was actually discussed, including the human's predictions and probe results, and give line
+  references that match the merged code.
+- Append a 5–10 line handoff to `docs/learning/journal.md` (what was built, gotchas, decisions, next step, open
+  questions) that links to the study note.
+- Both docs go in the **same PR** as the code. Commit, push, open the PR (Section 4), and **stop**. Wait for the
+  human's review before merging.
 
 **Stop points.** Always stop and wait for the human: after the primer, after opening a PR, when a
 decision is not covered by the spec, when a test fails in a way you don't understand, and before any action
@@ -168,8 +189,9 @@ make load-chat     # run the k6 WebSocket load test
 - [ ] Lint, type checks, import-linter contracts, coverage gates, and all tests pass locally and in CI.
 - [ ] OpenAPI schema and generated TypeScript client updated if the API changed.
 - [ ] Docs updated (SPEC if behavior changed via ADR; README/commands if workflow changed).
-- [ ] Walkthrough, break-it exercise, and explain-back done with the human.
-- [ ] Journal entry appended. PR reviewed and merged by the human. Jira ticket moved to Done.
+- [ ] Walkthrough and break-it exercise done with the human; explain-back done or skipped (model answers in the note).
+- [ ] Study note in `docs/learning/slices/` and journal handoff in the same PR.
+- [ ] PR reviewed and merged by the human. Jira ticket moved to Done.
 
 ---
 

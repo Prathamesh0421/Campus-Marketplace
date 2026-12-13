@@ -18,6 +18,7 @@ Created in Jira project **CM** on 2026-12-06. Claude Code uses this table for br
 | S1-10 | [CM-18](https://sawantprathamesh21041999.atlassian.net/browse/CM-18) | ADR 0001 tech stack, README bootstrap, CLAUDE.md commands | 2 | CM Sprint 1 |
 | S1-11 | [CM-19](https://sawantprathamesh21041999.atlassian.net/browse/CM-19) | Testing foundations: pytest-django, factory_boy, Vitest, coverage | 3 | CM Sprint 1 |
 | S1-12 | [CM-20](https://sawantprathamesh21041999.atlassian.net/browse/CM-20) | Engineering standards and automated quality gates | 3 | CM Sprint 1 |
+| S1-13 | [CM-92](https://sawantprathamesh21041999.atlassian.net/browse/CM-92) | Per-slice study notes + backfill (S1-01..S1-04) | 2 | CM Sprint 1 |
 | E2 | [CM-2](https://sawantprathamesh21041999.atlassian.net/browse/CM-2) | **Epic: Identity & campus accounts** | | CM Sprint 2 |
 | S2-01 | [CM-21](https://sawantprathamesh21041999.atlassian.net/browse/CM-21) | Campuses and email-domain allowlist | 3 | CM Sprint 2 |
 | S2-02 | [CM-22](https://sawantprathamesh21041999.atlassian.net/browse/CM-22) | Register with a university email | 5 | CM Sprint 2 |
